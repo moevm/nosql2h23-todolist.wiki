@@ -118,13 +118,6 @@ db.task.find({$where: function(){
 }})
 ```
 
-Поиск не начатых подзадач задачи
-```
-db.subtask.find({$where: function(){
-  return obj.status == "NOT STARTED"
-}})
-```
-
 Поиск всех задач, назначенных определенному работнику:
 ```
 var personId = ObjectId("yourPersonId");
@@ -140,4 +133,83 @@ db.task.delete({name: name})
 ```
 
 # Нереляционная модель
-# Нереляционная модель
+## Графическое представление
+<ссылка на картинку>
+
+## Описание
+Person:
+* id: уникальный идентификатор int64 - 8b
+* name: varchar (50 символов) - 50b
+* surname: varchar (50 символов) - 50b
+* email: varchar (50 символов) - 50b
+* password: varchar (50 символов) - 50b
+* role: varchar (15 символов) - 15b
+Один элемент занимает 223b
+
+Project:
+* id: int64 - 8b
+* name: varchar (100 символов) - 100b
+* status: varchar (15 символов) - 15b
+Один элемент занимает 123b
+
+Task:
+* id: int64 - 8b
+* title: varchar (100 символов) - 100b
+* dateOfCreation: timestamp - 4b
+* dateOfDeadline: timestamp - 4b
+* project_id: int64 - 8b
+* creater_id: int64 - 8b
+* executer_id: int64 - 8b
+* status: varchar (15 символов) - 15b
+Один элемент занимает 155b
+
+Subtask:
+* id: int64 - 8b
+* title: varchar (50 символов) - 50b
+* dateOfCreation: timestamp - 4b
+* task_id: int64 - 8b
+* status: bool - 1b
+Один элемент занимает 71b
+
+Executers
+* person_id: int64 - 8b
+* project_id: int64 - 8b
+Один элемент занимает 16b
+
+Моделирование приложения ToDo с 10 проектами, 20 пользователями (в среднем каждый пользователь числится на 2х проектах), 100 задачами и 150 подзадачами - 18530 ~ 18,53 Kb
+## SQL Запросы
+Поиск пользователя при авторизации:
+```
+SELECT * FROM Person WHERE email = email AND password = password;
+```
+
+Поиск всех актуальных проектов:
+```
+SELECT * FROM Project WHERE status = "IN PROGRESS";
+```
+
+Поиск задач с близким дедлайном:
+```
+SELECT * FROM Task WHERE dateOfDeadline > NOW() AND dateOfDeadline < DATE_ADD(NOW(), INTERVAL 24 HOUR);
+```
+
+Поиск всех выполненных задач:
+```
+SELECT * FROM Task WHERE status = "COMPLETED"
+```
+
+Поиск всех задач, назначенных определенному работнику:
+```
+SELECT Task.*
+FROM Task
+JOIN Person ON Task.executer = Person.id
+WHERE Person.email = 'specific_email@example.com'';
+```
+
+Удалить задачу по её названию:
+```
+DELETE FROM Task WHERE title = 'specific_title';
+```
+
+# Сравнение моделей
+# Вывод
